@@ -1,0 +1,30 @@
+{
+  "comments": [
+    {
+      "id": "1",
+      "author": "Ana",
+      "text": "Este es el comentario principal",
+      "replies": [
+        {
+          "id": "2",
+          "author": "Bruno",
+          "text": "Esta es una respuesta",
+          "replies": [
+            {
+              "id": "3",
+              "author": "Carla",
+              "text": "Respuesta a la respuesta",
+              "replies": []
+            }
+          ]
+        },
+        {
+          "id": "4",
+          "author": "Diego",
+          "text": "Otra respuesta al comentario principal",
+          "replies": []
+        }
+      ]
+    }
+  ]
+}

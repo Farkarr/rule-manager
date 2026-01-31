@@ -1,0 +1,31 @@
+{
+  "id": "b1a0f0c3-7e2c-4c9d-9b3f-1a2e8f6c9d11",
+  "type": "group",
+  "op": "AND",
+  "children": [
+    {
+      "id": "a12f3b6e-8d91-4a3c-b2f0-98c7e1d5a001",
+      "type": "condition",
+      "field": "amount",
+      "operator": ">=",
+      "value": 100,
+      "valueType": "number"
+    },
+    {
+      "id": "c9d2e7a4-5f31-4c2b-9f1a-0b7e6d3c2222",
+      "type": "condition",
+      "field": "currency",
+      "operator": "==",
+      "value": "EUR",
+      "valueType": "string"
+    },
+    {
+      "id": "e8a1c4b2-9d5f-4a7c-8b11-3f6e9c0a3333",
+      "type": "condition",
+      "field": "isInternational",
+      "operator": "==",
+      "value": false,
+      "valueType": "boolean"
+    }
+  ]
+}

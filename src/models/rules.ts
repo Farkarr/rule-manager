@@ -1,3 +1,5 @@
+import type { operators } from "../constants/operators";
+
 // types.ts
 export type RuleNode = GroupNode | ConditionNode | NotNode;
 
@@ -46,4 +48,22 @@ export type NotNode = {
 export type AggregateRule = {
   id: string;
   root: RuleNode;
+};
+
+
+
+
+
+export type OperatorTypes = typeof operators;
+export type FieldType = keyof OperatorTypes;
+
+
+
+export type ClassMetadata = {
+   id: string;
+   type: FieldType;
+   fieldName: string;
+   value: unknown;   
+   // si es enum y tienes catálogo, ponlo aquí:
+   enumValues?: string[];
 };

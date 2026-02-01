@@ -3,6 +3,7 @@ import type { GroupNode, RuleNode } from "../../models/rules"
 import "./RuleManager.css"
 import { RuleNodeEditor } from "../RuleNodeEditor/RuleNodeEditor";
 import { Modal } from "../Modal/Modal";
+import { useModal } from "../../hooks/useModal";
 // import { useEffect } from "react";
 
 interface RuleManagerProps {
@@ -15,11 +16,12 @@ type QueryBuilderFormValues = { root: GroupNode };
 export const RuleManager = ({ conditions }: RuleManagerProps) => {
 
    const emptyRoot = conditions as GroupNode;
-
    const methods = useForm<QueryBuilderFormValues>({
       defaultValues: { root: emptyRoot },
    });
-   //(id==50)()
+   
+   const { show, closeModal } = useModal();
+
    const getSQLFromRules = (node: RuleNode): string => {
       let result = "";
       switch (node.type) {
@@ -53,7 +55,7 @@ export const RuleManager = ({ conditions }: RuleManagerProps) => {
             <RuleNodeEditor path="root"  />
             <button type="submit">Guardar</button>
          </form>
-         <Modal show={false} onClose={() => {}} />
+         <Modal show={show} onClose={closeModal} />
       </FormProvider>
    )
 }

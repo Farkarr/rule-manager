@@ -1,34 +1,18 @@
-import { useMemo } from "react";
-import { useFormContext } from "react-hook-form";
-import type { ConditionNode } from "../../models/rules";
+import { useMemo, useState } from "react";
+import { set, useFormContext } from "react-hook-form";
+import type { ClassMetadata, ConditionNode, FieldType, OperatorTypes } from "../../models/rules";
 import "./ConditionEditor.css";
+import { operators } from "../../constants/operators";
+import { FieldNode } from "../FieldNode/FieldNode";
+import { AggregatorNode } from "../AggregatorNode/AggregatorNode";
 
 interface ConditionEditorProps {
    path: string;
    onDelete?: () => void;
 }
 
-const operators = {
-   string: ["==", "!=", "contains", "not_contains", "starts_with", "ends_with"],
-   number: ["==", "!=", "<", "<=", ">", ">="],
-   boolean: ["==", "!="],
-   date: ["==", "!=", "<", "<=", ">", ">="],
-   enum: ["==", "!="],
-} as const;
 
 
-
-type OperatorTypes = typeof operators;
-type FieldType = keyof OperatorTypes;
-
-type ClassMetadata = {
-   id: string;
-   type: FieldType;
-   fieldName: string;
-   value: unknown;   
-   // si es enum y tienes catálogo, ponlo aquí:
-   enumValues?: string[];
-};
 
 const transactions: ClassMetadata[] = [
    { id: "tx_123_id", type: "string", fieldName: "id", value: "tx_123" },
@@ -46,15 +30,17 @@ export const ConditionEditor = ({ path, onDelete }: ConditionEditorProps) => {
 
    //se pasa a un Map para acceso rápido 
    const mapTransactions = useMemo(() => new Map(transactions.map((t) => [t.fieldName, t])), []);
-
    if (!node) return <div>Cargando...</div>;
 
    const selectedClassMetadata = selectedFieldName ? mapTransactions.get(selectedFieldName) : undefined;
-   const selectedType: FieldType = (selectedClassMetadata?.type ?? (node.valueType as FieldType) ?? "string");
+   const selectedFieldType: FieldType = node.left.type === "field" ? (selectedClassMetadata?.type ?? (node.valueType as FieldType) ?? "string") : "number";
+   // const [fieldType, setFieldType] = useState<FieldType>(selectedFieldType);
+   const operatorsType: OperatorTypes[FieldType] = operators[selectedFieldType] ?? operators.string;
 
-   const operatorsType: OperatorTypes[FieldType] = operators[selectedType] ?? operators.string;
 
-   const onFieldChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+
+
+   const onFieldChange = (e: React.ChangeEvent<HTMLSelectElement>) => { 
       const nextFieldName = e.target.value;
       const nextClassMetadata = mapTransactions.get(nextFieldName);
       const nextType: FieldType = nextClassMetadata?.type ?? "string";
@@ -89,29 +75,36 @@ export const ConditionEditor = ({ path, onDelete }: ConditionEditorProps) => {
       // }
    };
 
+   const onConditionFieldChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+      const nextConditionType = e.target.value as "field" | "aggregation";
+      setValue(path, { ...node, left: { type: nextConditionType } }, { shouldDirty: true, shouldValidate: true });
+      localStorage.setItem("savedRules", JSON.stringify(getValues("root")));
+   }
+
    return (
       <span className="condition">
-         {/* FIELD (uncontrolled con RHF: NO value=, NO selected=) */}
-         <select
-            className="condition-field condition-field-field"
-            {...register(`${path}.field`, { onChange: onFieldChange })}
-            defaultValue={node.field ?? ""}
-         >
-            <option value="" disabled>
-               Selecciona un campo...
-            </option>
-            {transactions.map((f) => (
-               <option key={f.id} value={f.fieldName}>
-                  {f.fieldName}
-               </option>
-            ))}
-         </select>
+         <div>
+            <select
+               className="condition-field"
+               onChange={onConditionFieldChange}
+               defaultValue={node.left.type}
+            >
+               <option value="field">Field</option>
+               <option value="aggregation">Aggregation</option>
+            </select>
+         </div>
+         <div>
+            {node.left.type === "field"
+               ? <FieldNode path={path} onFieldChange={onFieldChange} classMetadata={transactions} /> 
+               : <AggregatorNode path={path} />
+            }
+         </div>
 
          {/* OPERATOR */}
          <select
             className="condition-field condition-field-operator"
             {...register(`${path}.operator`)}
-            defaultValue={node.operator ?? operatorsType}
+            defaultValue={node.operator ?? operatorsType ?? "number"}
          >
             {operatorsType.map((op: string) => (
                <option key={op} value={op}>
@@ -121,7 +114,7 @@ export const ConditionEditor = ({ path, onDelete }: ConditionEditorProps) => {
          </select>
 
          {/* VALUE: cambia el input según tipo */}
-         {selectedType === "enum" ? (
+         {selectedFieldType === "enum" ? (
             <select
                className="condition-field condition-field-value"
                {...register(`${path}.value`)}
@@ -133,7 +126,7 @@ export const ConditionEditor = ({ path, onDelete }: ConditionEditorProps) => {
                   </option>
                ))}
             </select>
-         ) : selectedType === "number" ? (
+         ) : selectedFieldType === "number" ? (
             <input
                className="condition-field condition-field-value"
                type="number"
@@ -141,14 +134,14 @@ export const ConditionEditor = ({ path, onDelete }: ConditionEditorProps) => {
                {...register(`${path}.value`, { valueAsNumber: true })}
                defaultValue={(node.value as FieldType) ?? ""}
             />
-         ) : selectedType === "boolean" ? (
+         ) : selectedFieldType === "boolean" ? (
             <input
                className="condition-field condition-field-value"
                type="checkbox"
                {...register(`${path}.value`)}
                defaultValue={(node.value as FieldType) ?? ""}
             />
-         ) : selectedType === "date" ? (
+         ) : selectedFieldType === "date" ? (
             <input
                className="condition-field condition-field-value"
                type="date"

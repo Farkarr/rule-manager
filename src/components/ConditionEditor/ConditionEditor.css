@@ -15,20 +15,15 @@
 
 .condition-field{
    padding: 8px;
-   flex: 1;
-}
-
-.condition-field-field{
-   padding: 8px;
-   flex: 3;
+   flex: 5;
 }
 
 .condition-field-operator{
    padding: 8px;
-   flex: 1;
-}
-
-.condition-field-value{
-   padding: 8px;
    flex: 5;
 }
+
+/* .condition-field-value{
+   padding: 8px;
+   flex: 5;
+} */

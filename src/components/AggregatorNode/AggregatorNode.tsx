@@ -1,5 +1,6 @@
 import { useFormContext } from "react-hook-form";
 import { useModal } from "../../hooks/useModal";
+import "./AggregatorNode.css";
 
 interface AggregatorNodeProps {
    path: string;
@@ -15,7 +16,7 @@ export const AggregatorNode = ({ path }: AggregatorNodeProps) => {
    }
 
    return (
-      <div>
+      <div className="condition-aggregation-container">
          <select id="aggregation" {...register(`${path}.left.agg`)}>
             <option value="count">Count</option>
             <option value="sum">Sum</option>

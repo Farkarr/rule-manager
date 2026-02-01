@@ -48,7 +48,7 @@ export const GroupEditor = ({ path }: GroupEditorProps) => {
    }
 
    const onConditionClick = () => {
-      insert(0, { type: "condition", field: "", operator: "==", value: "", valueType: "string" });
+      insert(0, { type: "condition", left: { type: "field" }, operator: "==", value: "", valueType: "string" });
       setShowAddNewOptions(false);
    }
    const onGroupRemoveClick = () => {
